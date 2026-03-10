@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { debounce } from "./utils/debounce";
 import studentsData from "./data/students.json";
 import StudentForm from "./components/StudentForm";
 import StudentTable from "./components/StudentTable";
@@ -11,6 +12,13 @@ function App() {
   const [editingStudent, setEditingStudent] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+
+  const debouncedSearch = useRef(
+    debounce((value) => {
+      setSearch(value);
+    }, 500),
+  ).current;
 
   useEffect(() => {
     setTimeout(() => {
@@ -50,18 +58,39 @@ function App() {
     return <h2>Loading Students...</h2>;
   }
 
+  const filteredStudents = students.filter(
+    (student) =>
+      student.name.toLowerCase().includes(search.toLowerCase()) ||
+      student.email.toLowerCase().includes(search.toLowerCase()),
+  );
+
   return (
     <div className="container">
       <h1>Students Management</h1>
 
       <StudentForm onSave={handleSave} editingStudent={editingStudent} />
 
-      <button className="excel-btn" onClick={() => exportToExcel(students)}>
-        Download Excel
-      </button>
+      <input
+        className="search-input"
+        placeholder="Search by name or email..."
+        onChange={(e) => debouncedSearch(e.target.value)}
+      />
+
+      <div className="top-actions">
+        <button className="excel-btn" onClick={() => exportToExcel(students)}>
+          Download All
+        </button>
+
+        <button
+          className="excel-btn"
+          onClick={() => exportToExcel(filteredStudents)}
+        >
+          Download Filtered
+        </button>
+      </div>
 
       <StudentTable
-        students={students}
+        students={filteredStudents}
         onEdit={setEditingStudent}
         onDelete={setDeleteId}
       />

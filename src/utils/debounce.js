@@ -1,12 +1,11 @@
-export function throttle(fn, limit) {
-  let lastCall = 0;
+export function debounce(fn, delay) {
+  let timer;
 
   return function (...args) {
-    const now = Date.now();
+    clearTimeout(timer);
 
-    if (now - lastCall >= limit) {
-      lastCall = now;
+    timer = setTimeout(() => {
       fn(...args);
-    }
+    }, delay);
   };
 }
